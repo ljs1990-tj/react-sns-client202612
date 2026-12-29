@@ -5,13 +5,9 @@ import {
   TextField, List, ListItem, ListItemText, ListItemAvatar, Avatar, Stack,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
+import { Favorite, FavoriteBorder } from '@mui/icons-material';
 import { jwtDecode } from 'jwt-decode';
 
-// const mockComments = [
-//   { id: 'user1', text: '멋진 사진이에요!' },
-//   { id: 'user2', text: '이 장소에 가보고 싶네요!' },
-//   { id: 'user3', text: '아름다운 풍경이네요!' },
-// ];
 
 function Feed() {
   const token = localStorage.getItem("token"); // 로컬 스토리지에서 토큰 꺼내기
@@ -20,6 +16,7 @@ function Feed() {
   const [commentList, setCommentList] = useState([]);
   const serverUrl = import.meta.env.VITE_SERVER_URL;
   const [selectedFeed, setSelectedFeed] = useState(null);
+  const [favorite, setFavorite] = useState(false);
 
   const [comment, setComment] = useState();
 
@@ -35,7 +32,7 @@ function Feed() {
       })
   }
   function getCommentList(feedId){
-    fetch(`${serverUrl}/feed/comment/${feedId}`)
+    fetch(`${serverUrl}/feed/comment?feedId=${feedId}&userId=${dToken.userId}`)
       .then(res => res.json())
       .then(data => {
         setCommentList(data.commentList);
@@ -43,6 +40,21 @@ function Feed() {
         
       })
   }
+  function changeCommentLike(e, commentId, kind){
+    setFavorite(!favorite);
+    fetch(`${serverUrl}/feed/comment/like`, {
+      method : "POST",
+      headers : {"Content-type" : "application/json"},
+      body : JSON.stringify({commentId, kind, userId : dToken.userId})
+    })
+      .then(res => res.json())
+      .then(data => {
+        getCommentList(selectedFeed.ID);
+      })
+
+  }
+  
+
   useEffect(()=>{
     getFeedList();
   }, [])
@@ -173,7 +185,14 @@ function Feed() {
                     <ListItemAvatar>
                       <Avatar>{comment.USERID.charAt(0).toUpperCase()}</Avatar>
                     </ListItemAvatar>
-                    <ListItemText primary={comment.CONTENT} secondary={comment.USERID + " "} />
+                    <ListItemText primary={comment.CONTENT} secondary={
+                        <> {comment.USERID} | 
+                        {comment.SELECTED == "1" ? 
+                          <Favorite sx={{fontSize : 15, color : "red", cursor : "pointer"}} onClick={e => changeCommentLike(e, comment.COMMENTID, "D")} /> : 
+                          <FavoriteBorder sx={{fontSize : 15, color : "red", cursor : "pointer"}} onClick={e => changeCommentLike(e, comment.COMMENTID, "I")} />
+                        } 1
+                        </>
+                    } />
                   </ListItem>
                 ))}
               </List>
