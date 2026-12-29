@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Typography, Container, Box, Card, CardActionArea, CardMedia, CardContent,
   Dialog, DialogTitle, DialogContent, IconButton, DialogActions, Button,
   TextField, List, ListItem, ListItemText, ListItemAvatar, Avatar, Stack,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
+import { jwtDecode } from 'jwt-decode';
 
 const mockFeeds = [
   { id: 1, title: '여유로운 아침', description: '기분 좋은 아침 식사로 하루를 시작했어요.', image: '/images/breakfast.jpg' },
@@ -28,11 +29,27 @@ const mockComments = [
 ];
 
 function Feed() {
+  const token = localStorage.getItem("token"); // 로컬 스토리지에서 토큰 꺼내기
+  const dToken = jwtDecode(token); // 디코딩
+  const [list, setList] = useState([]);
+  const serverUrl = import.meta.env.VITE_SERVER_URL;
   const [selectedFeed, setSelectedFeed] = useState(null);
 
   function handleClose() {
     setSelectedFeed(null);
   }
+  function getFeedList(){
+    fetch(`${serverUrl}/feed/${dToken.userId}`)
+      .then(res => res.json())
+      .then(data => {
+        console.log(data);
+        setList(data.list);
+      })
+  }
+
+  useEffect(()=>{
+    getFeedList();
+  }, [])
 
   return (
     <Container maxWidth="xl" disableGutters>
@@ -41,7 +58,7 @@ function Feed() {
           피드
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          게시물 {mockFeeds.length}개
+          게시물 {list.length}개
         </Typography>
       </Stack>
 
@@ -52,7 +69,7 @@ function Feed() {
           gap: { xs: 2, sm: 2.5 },
         }}
       >
-        {mockFeeds.map((feed) => (
+        {list.map((feed) => (
           <Card
             key={feed.id}
             variant="outlined"
@@ -80,8 +97,8 @@ function Feed() {
               <Box sx={{ overflow: 'hidden', bgcolor: 'grey.100' }}>
                 <CardMedia
                   component="img"
-                  image={feed.image}
-                  alt={feed.title}
+                  image={feed.IMGPATH}
+                  alt={feed.TITLE}
                   loading="lazy"
                   decoding="async"
                   sx={{
@@ -97,10 +114,10 @@ function Feed() {
 
               <CardContent sx={{ p: 2, minWidth: 0 }}>
                 <Typography variant="subtitle1" fontWeight={700} noWrap>
-                  {feed.title}
+                  {feed.TITLE}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" noWrap sx={{ mt: 0.5 }}>
-                  {feed.description}
+                  {feed.CONTENT}
                 </Typography>
               </CardContent>
             </CardActionArea>
@@ -116,7 +133,7 @@ function Feed() {
         slotProps={{ paper: { sx: { borderRadius: 3 } } }}
       >
         <DialogTitle sx={{ pr: 6, fontWeight: 700 }}>
-          {selectedFeed?.title}
+          {selectedFeed?.TITLE}
           <IconButton
             onClick={handleClose}
             aria-label="닫기"
@@ -129,11 +146,11 @@ function Feed() {
         <DialogContent dividers>
           <Stack direction={{ xs: 'column', md: 'row' }} spacing={3}>
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              {selectedFeed?.image && (
+              {selectedFeed?.IMGPATH && (
                 <Box
                   component="img"
-                  src={selectedFeed.image}
-                  alt={selectedFeed.title}
+                  src={selectedFeed.IMGPATH}
+                  alt={selectedFeed.TITLE}
                   sx={{
                     display: 'block',
                     width: '100%',
@@ -145,7 +162,7 @@ function Feed() {
                 />
               )}
               <Typography variant="body1" sx={{ mt: 2 }}>
-                {selectedFeed?.description}
+                {selectedFeed?.CONTENT}
               </Typography>
             </Box>
 
