@@ -34,7 +34,15 @@ function Feed() {
         setList(data.list);
       })
   }
-
+  function getCommentList(feedId){
+    fetch(`${serverUrl}/feed/comment/${feedId}`)
+      .then(res => res.json())
+      .then(data => {
+        setCommentList(data.commentList);
+        // console.log(data.commentList);
+        
+      })
+  }
   useEffect(()=>{
     getFeedList();
   }, [])
@@ -73,7 +81,10 @@ function Feed() {
             }}
           >
             <CardActionArea
-              onClick={() => setSelectedFeed(feed)}
+              onClick={() => {
+                  getCommentList(feed.ID);
+                  setSelectedFeed(feed);
+              }}
               sx={{
                 height: '100%',
                 display: 'flex',
@@ -158,11 +169,11 @@ function Feed() {
               <Typography variant="h6" fontWeight={700}>댓글</Typography>
               <List>
                 {commentList.map((comment) => (
-                  <ListItem key={comment.id} disableGutters>
+                  <ListItem key={comment.COMMENTID} disableGutters>
                     <ListItemAvatar>
-                      <Avatar>{comment.id.charAt(0).toUpperCase()}</Avatar>
+                      <Avatar>{comment.USERID.charAt(0).toUpperCase()}</Avatar>
                     </ListItemAvatar>
-                    <ListItemText primary={comment.text} secondary={comment.id} />
+                    <ListItemText primary={comment.CONTENT} secondary={comment.USERID + " "} />
                   </ListItem>
                 ))}
               </List>
@@ -184,7 +195,8 @@ function Feed() {
                   .then(data => {
                     alert(data.message);
                     if(data.success){
-
+                      setComment("");
+                      getCommentList(selectedFeed.ID);
                     }
                   })
               }}>
