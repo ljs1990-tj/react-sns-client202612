@@ -97,7 +97,7 @@ function Feed() {
               <Box sx={{ overflow: 'hidden', bgcolor: 'grey.100' }}>
                 <CardMedia
                   component="img"
-                  image={feed.IMGPATH}
+                  image={serverUrl + feed.IMGPATH}
                   alt={feed.TITLE}
                   loading="lazy"
                   decoding="async"
